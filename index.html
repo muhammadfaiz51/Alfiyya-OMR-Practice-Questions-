@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>تدريب الألفية</title>
+<meta name="claude:search" content="Arabic OMR practice quiz on Sharh Ibn Aqil on Alfiyyat Ibn Malik, from the chapter of ta'nith to idgham. Choose a chapter, fill in answer bubbles, read short Malayalam explanations and retry wrong answers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Sans+Malayalam:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3f7f6;--ink:#12302e;--line:#b9ceca;--red:#a3262a;--ok:#17704a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1f1e;--ink:#e4f0ed;--line:#35524f;--red:#ff8d8a;--ok:#6fd6a4}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1f1e;--ink:#e4f0ed;--line:#35524f;--red:#ff8d8a;--ok:#6fd6a4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.25rem/1.8 Amiri,serif}
+main{max-width:36rem;margin:auto;padding:1rem}
+h1{color:var(--red);margin:.5rem 0;border-bottom:3px double var(--red)}
+select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:.4rem;padding:.3rem .8rem;cursor:pointer}
+select{width:100%}
+.o{display:flex;gap:.8rem;align-items:center;width:100%;margin:.5rem 0;text-align:start}
+.b{flex:none;width:2rem;height:2rem;line-height:2rem;text-align:center;border:2px solid var(--ink);border-radius:50%}
+.o.ok{border-color:var(--ok);border-width:2px}.ok .b{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.o.no{border-color:var(--red);border-width:2px}.no .b{background:var(--red);border-color:var(--red);color:var(--bg)}
+.o:disabled{cursor:default;opacity:1}
+.e{font-family:"Noto Sans Malayalam",Amiri,sans-serif;font-size:1rem;border-inline-start:4px solid var(--red);padding:.3rem .8rem}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red)}
+</style>
+</head>
+<body>
+<main>
+<h1>تدريب ألفية ابن مالك</h1>
+<label>اختر الباب <select id="s"></select></label>
+<div id="v" aria-live="polite"></div>
+</main>
+<script>
+/* [السؤال، الصواب، خطأ، خطأ، خطأ، الشرح] */
+const D={
+"التأنيث":[
+["ما علامة التأنيث في الاسم؟","التاء أو الألف","التاء أو النون","الألف أو الياء","الهاء أو الواو","تأنيث-ന്റെ അടയാളം التاء അല്ലെങ്കിൽ الألف (مقصورة / ممدودة) ആണ്."],
+["«فَعُول» بمعنى فاعل، ما حكم التاء معه؟","لا تلحقه غالبًا","تلحقه وجوبًا","تلحقه كثيرًا","تلحق المذكر فقط","رجل صبور، امرأة صبور: രണ്ടിലും التاء ഇല്ല."],
+["أي وزن من أوزان ألف التأنيث المقصورة؟","فُعَالَى","فَعْلَاء","أَفْعِلَاء","فَاعُولَاء","ഉദാ: حُبارى. മറ്റുള്ളവ ممدودة-യുടെ أوزان."]],
+"المقصور والممدود":[
+["ما المقصور؟","اسم حرف إعرابه ألف لازمة","اسم آخره همزة بعد ألف","اسم آخره ياء لازمة","فعل آخره ألف","ഉദാ: الفتى. فعل-ഉം مبني-യും مقصور അല്ല."],
+["ما جمع «دُمْيَة»؟","دُمًى","دِمَاء","دَمْيَات","أَدْمِيَة","فُعْلَة → فُعَل, അതുകൊണ്ട് مقصور قياسي."],
+["مصدر «أَعْطَى»:","إِعْطَاء","عَطَا","مُعْطًى","عَطْوَة","أَكْرَمَ إِكْرَامًا പോലെ: ممدود قياسي."]],
+"التثنية والجمع":[
+["ما تثنية «عَصَا»؟","عَصَوَانِ","عَصَيَانِ","عَصَاءَانِ","عَصَاتَانِ","ثالثة ألف واو-ൽ നിന്ന് വന്നാൽ واو ആകും."],
+["المشهور في تثنية «صحراء»:","صحراوان","صحراءان","صحرايان","صحران","ألف التأنيث-ന് പകരമുള്ള همزة → واو."],
+["جمع «مُصْطَفَى» رفعًا:","مُصْطَفَوْنَ","مُصْطَفُونَ","مُصْطَفَيُونَ","مُصْطَفَاوُونَ","ألف കളയും, فتحة നിലനിർത്തും."]],
+"جمع التكسير":[
+["أي الأوزان من جموع القلة؟","أَفْعِلَة","فُعُول","فِعَال","فُعَلَاء","جموع القلة: أفعلة، أفعل، فِعلة، أفعال."],
+["ما جمع «أَحْمَر»؟","حُمْر","حُمُر","أَحْمِرَة","حِمَار","أَفْعَل، فَعْلَاء → فُعْل."],
+["جمع «كَامِل» على «فَعَلَة»:","كَمَلَة","كُمَّل","كَوَامِل","كُمَلَاء","وصف على فاعل، صحيح اللام، لمذكر عاقل."]],
+"التصغير":[
+["كم أمثلة التصغير؟","ثلاثة","اثنان","أربعة","ستة","فُعَيْل، فُعَيْعِل، فُعَيْعِيل."],
+["تصغير «حُبْلَى»:","حُبَيْلَى","حُبَيْلِي","حُبَيْل","حُبَيَّا","ألف التأنيث-ന് മുമ്പ് فتح നിർബന്ധം."],
+["تصغير «دِرْهَم»:","دُرَيْهِم","دُرَيْهَم","دُرَيْم","دُرَيْهِيم","رباعي → فُعَيْعِل."]],
+"النسب":[
+["النسب إلى «حَنِيفَة»:","حَنَفِيّ","حَنِيفِيّ","حُنَيْفِيّ","حَنَفَتِيّ","فَعِيلَة → فَعَلِيّ."],
+["النسب إلى «مَكَّة»:","مَكِّيّ","مَكَّتِيّ","مَكَّوِيّ","مَكَّهِيّ","نسب ചെയ്യുമ്പോൾ تاء التأنيث കളയണം."],
+["النسب إلى «أَب»:","أَبَوِيّ","أَبِيّ","أَبَائِيّ","أَبْنِيّ","تثنية-യിൽ لام തിരിച്ചുവരുന്നു (أَبَوَان), അതിനാൽ ഇവിടെയും."]],
+"الوقف":[
+["كيف يوقف على المنون المنصوب؟","بإبدال التنوين ألفًا","بإبقاء التنوين","بحذف التنوين والتسكين","بإبدال التنوين ياءً","ഉദാ: رأيت زيدا."],
+["الوقف على «فاطمةُ» يكون غالبًا:","بالهاء الساكنة","بالتاء الساكنة","بالألف","بالتنوين","فاطمة → فاطمهْ. التاء-ൽ وقف ചെയ്യുന്നത് കുറവാണ്."],
+["الوقف على فعل الأمر «قِ»:","قِهْ","قِي","قِا","قِنْ","ഒരു അക്ഷരം മാത്രം ബാക്കിയായാൽ هاء السكت നിർബന്ധം."]],
+"الإمالة":[
+["ما الإمالة؟","أن ينحى بالفتحة نحو الكسرة وبالألف نحو الياء","أن ينحى بالكسرة نحو الضمة","قلب الألف واوًا","حذف الألف وقفًا","فتحة → كسرة ഭാഗത്തേക്ക്, ألف → ياء ഭാഗത്തേക്ക്."],
+["أي الحروف يمنع الإمالة؟","الصاد","السين","الكاف","الفاء","حروف الاستعلاء: خ ص ض ط ظ غ ق."],
+["أي الكلمات تمال ألفها؟","عالِم","صالِح","قَالَ","ظالِم","ألف-ന് ശേഷം كسرة ഉണ്ട്, حرف استعلاء ഇല്ല."]],
+"التصريف":[
+["كم وزنًا للاسم الرباعي المجرد؟","ستة","أربعة","عشرة","اثنا عشر","رباعي: 6، خماسي: 4."],
+["ما وزن «جَوْهَر»؟","فَوْعَل","فَعْلَل","فَاعَل","فَعْوَل","زائد ആയ واو وزن-ൽ അതുപോലെ വരും."],
+["أكثر ما يبلغ الاسم بالزيادة:","سبعة أحرف","خمسة أحرف","ستة أحرف","ثمانية أحرف","اسم: 7 വരെ. فعل: 6 വരെ."]],
+"همزة الوصل":[
+["أي الأفعال همزته همزة وصل؟","انْطَلَقَ","أَكْرَمَ","أَخَذَ","أَعْطَى","നാലിൽ കൂടുതൽ അക്ഷരമുള്ള ماض."],
+["الحرف الذي حفظت فيه همزة الوصل:","أل","إنّ","أو","إلى","حروف-ൽ أل-ൽ മാത്രം."],
+["همزة «أل» بعد همزة الاستفهام:","تبدل ألفًا أو تسهل","تحذف","تبقى محققة وجوبًا","تقلب ياءً","കളഞ്ഞാൽ استفهام, خبر ആയി തോന്നും."]],
+"الإبدال":[
+["أصل «قَائِل»:","قَاوِل","قَايِل","قَاأِل","قَوِيل","فعل-ൽ إعلال ഉണ്ട്, അതിനാൽ واو → همزة."],
+["أصل «مُوقِن»:","مُيْقِن","مُوْقِن","مُؤْقِن","مُوَيْقِن","ضمة-ക്ക് ശേഷം ساكنة ആയ ياء → واو."],
+["أصل «اصْطَبَرَ»:","اصْتَبَرَ","اصْدَبَرَ","اطْصَبَرَ","اصْطَبَّرَ","حرف إطباق-ന് ശേഷം تاء الافتعال → طاء."]],
+"الإدغام":[
+["حكم الإدغام في «هَلُمَّ»:","واجب","جائز","ممتنع","شاذ","هلمّ-ൽ إدغام നിർബന്ധം."],
+["حكم «أَحْبِبْ بزيد» في التعجب:","الفك واجب","الإدغام واجب","الوجهان","الحذف واجب","تعجب-ന്റെ أَفْعِلْ-ൽ فك നിർബന്ധം."],
+["حكم «حَيِيَ»:","يجوز الإدغام والفك","يجب الإدغام","يجب الفك","يجب الحذف","حَيِيَ, حَيَّ: രണ്ടും ശരി."]]};
+const s=document.getElementById('s'),v=document.getElementById('v');
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const el=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)e.className=c;return e};
+["كل الأبواب",...Object.keys(D)].forEach(k=>s.add(new Option(k)));
+let Q,i,n,W;
+function start(list){Q=mix(list);i=n=0;W=[];show()}
+function pick(){start(s.selectedIndex?D[s.value]:Object.values(D).flat())}
+function show(){
+  v.replaceChildren();
+  if(i==Q.length){
+    v.append(el('h2','نتيجتك: '+n+' من '+Q.length));
+    if(W.length){const r=el('button','أعد الأسئلة الخاطئة');r.onclick=()=>start(W);v.append(r,' ')}
+    const a=el('button','ابدأ من جديد');a.onclick=pick;v.append(a);return;
+  }
+  const q=Q[i];
+  v.append(el('p','السؤال '+(i+1)+' من '+Q.length),el('h2',q[0]));
+  const B=mix(q.slice(1,5)).map((t,k)=>{
+    const b=el('button','','o');b.append(el('span','أبجد'[k],'b'),el('span',t));
+    b.onclick=()=>{
+      B.forEach(x=>{x.b.disabled=true;if(x.t==q[1])x.b.classList.add('ok')});
+      const right=t==q[1];
+      if(right)n++;else{W.push(q);b.classList.add('no')}
+      const e=el('p',q[5],'e');e.lang='ml';e.dir='auto';
+      const next=el('button','التالي');next.onclick=()=>{i++;show()};
+      v.append(el('h3',right?'إجابة صحيحة':'إجابة خاطئة'),e,next);
+    };
+    v.append(b);return{b,t};
+  });
+}
+s.onchange=pick;pick();
+</script>
+</body>
+</html>
